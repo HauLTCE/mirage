@@ -1,12 +1,22 @@
 # mirage
 
-Building a frontend or mobile app while the backend is still in progress usually means choosing between two bad options: waiting on unfinished endpoints, or littering your codebase with hardcoded fake JSON that you have to rip out later.
+**Point it at your frontend or mobile code. Get a working, stateful mock backend on localhost.**
 
-`mirage` scans your existing client code, discovers every HTTP call, GraphQL operation, and data model your app expects, and spins up a working, stateful local backend server on `localhost`. Creating an item with `POST` persists it in memory so the next `GET` actually returns it, complete with CORS, pagination, filtering, sorting, and realistic field-aware data.
+[![PyPI](https://img.shields.io/pypi/v/mirage-api)](https://pypi.org/project/mirage-api/)
+[![Python](https://img.shields.io/pypi/pyversions/mirage-api)](https://pypi.org/project/mirage-api/)
+[![License: MIT](https://img.shields.io/github/license/HauLTCE/mirage)](LICENSE)
 
-## Get started
+Building a client while the backend is still in progress usually means waiting on unfinished endpoints, or littering your codebase with hardcoded fake JSON you have to rip out later.
 
-`mirage` requires Python 3.11 or newer and runs with zero third-party runtime dependencies.
+`mirage` scans the client code you already wrote, finds every HTTP call, GraphQL operation, and data model your app expects, and spins up a local server that behaves like the real thing. `POST` an item and the next `GET` returns it. CORS, pagination, filtering, and sorting work out of the box, and the data matches your field names and types.
+
+- **No mock definitions to write.** Endpoints and models come from your code.
+- **Zero runtime dependencies.** Pure Python 3.11+ standard library.
+- **13 ecosystems.** JS/TS, Flutter, Swift, Kotlin/Java, C#, Python, Go, Rust, GraphQL, OpenAPI, and more.
+
+## Quick start
+
+Requires Python 3.11 or newer.
 
 ```bash
 pipx install mirage-api
@@ -14,52 +24,23 @@ pipx install mirage-api
 pip install mirage-api
 ```
 
-For local development from a clone:
-
 ```bash
-git clone https://github.com/HauLTCE/mirage.git
-cd mirage
-pip install -e .
-```
-
-Basic workflow:
-
-```bash
-# Run a self-contained local demo (scan + live CRUD)
+# Try it with a built-in demo (scan + live CRUD)
 mirage demo
 
-# Inspect all endpoints, models, and GraphQL ops detected in your app
-mirage scan ./my-frontend-app
-
-# Launch the stateful mock server on port 8080
+# Mock the backend for your own app
 mirage spin ./my-frontend-app --port 8080
-
-# Export an OpenAPI 3.1 spec, Markdown docs, or deterministic seed snapshot
-mirage export ./my-frontend-app --format openapi --out openapi.json
-mirage export ./my-frontend-app --format markdown --out API.md
-mirage export ./my-frontend-app --format seed --out seed.json
-
-# Create an optional mirage.json for custom route overrides
-mirage init ./my-frontend-app
 ```
 
-## What's in 1.0.0
-
-- **Zero-dependency `pip` / `pipx` install**: built entirely on the Python 3.11+ standard library, with both the `mirage` CLI and `python -m mirage` support.
-- **13 client ecosystems and schema formats**: scans JavaScript/TypeScript (`fetch`, `axios`, `ky`, `ofetch`, `superagent`, `$.ajax`, Angular `HttpClient`, TanStack Query, RTK Query, SWR), React/Next.js, Vue/Nuxt/Svelte/Astro, HTMX/HTML forms (`.html`, `.blade.php`, `.jinja`, `.ejs`, `.hbs`, `.cshtml`), Dart/Flutter (`dio`, `http`), Swift (`Alamofire`, `URLSession`), Kotlin/Java (`Retrofit`, `Ktor`, `OkHttp`), C# (`HttpClient`, `Refit`), Python (`requests`, `httpx`, `aiohttp`), Go (`net/http`), Rust (`reqwest`), GraphQL (`.graphql`, `.gql`, inline `gql`), and OpenAPI/Swagger (JSON & YAML).
-- **Field-aware data synthesis**: infers schemas from TypeScript interfaces/types, Zod schemas, Dart classes, Swift `Codable` structs, Kotlin data classes, Java records/POJOs, C# classes & positional/brace records, Pydantic/dataclasses/TypedDict, Go structs (honoring `json:"-"` and `omitempty`), Rust structs (honoring `serde(rename)`), and OpenAPI components (`allOf`, `oneOf`, 3.1 nullable type arrays).
-- **Stateful local HTTP + GraphQL server**: supports full in-memory `GET`/`HEAD`/`POST`/`PUT`/`PATCH`/`DELETE` persistence (JSON, form-urlencoded, and chunked bodies), nested resource scoping, automatic CORS, `?page=`/`?limit=`/`?offset=` pagination, type-aware `?sort=` sorting, `?q=` leaf-value search, simulated auth (`--require-auth`, `--auth-token`), latency/chaos flags (`--delay`, `--error-rate`), `GET`/`POST` GraphQL with nested selection sets and aliases, and `/__mirage/*` admin endpoints (`/health`, `/routes`, `/state`, `/reset`, `/openapi.json`).
-- **One-command exports**: generate OpenAPI 3.1 JSON (with nullable types, `requestBody`, overrides, and GraphQL), full Markdown docs (endpoints, models, and GraphQL ops), or reusable seed snapshots directly from your client code.
+Then point your app's base URL at `http://127.0.0.1:8080`.
 
 ## Example
-
-Pointing `mirage` at a TypeScript project with `Product` interfaces and `axios`/`fetch` calls boots a stateful API immediately:
 
 ```bash
 mirage spin ./my-react-app --port 8080 --seed 42 --count 3
 ```
 
-```text
+```
 mirage v1.0.0 listening on http://127.0.0.1:8080
   Scanned 14 files -> 5 REST endpoints, 2 models, 1 GraphQL ops
   Admin: http://127.0.0.1:8080/__mirage/routes | http://127.0.0.1:8080/__mirage/state | http://127.0.0.1:8080/__mirage/openapi.json
@@ -70,7 +51,90 @@ mirage v1.0.0 listening on http://127.0.0.1:8080
   GET     /api/products/4                            -> 200 (0.4ms)
 ```
 
-Or use the Python API directly inside tests or scripts:
+## How it works
+
+1. **Scan.** `mirage` walks your project and finds HTTP calls (`fetch`, `axios`, `Retrofit`, `Alamofire`, `dio`, ...), GraphQL operations, and OpenAPI specs.
+2. **Infer.** It reads your types (TypeScript interfaces, Zod, Dart classes, Swift `Codable`, Kotlin data classes, Pydantic, Go and Rust structs, ...) to work out what each response should look like.
+3. **Serve.** It starts an in-memory server with realistic, field-aware data. Writes persist for the life of the process, so your app can create, edit, and delete things like it would against a real API.
+
+## Supported ecosystems
+
+<details>
+<summary>Show the full matrix (or run <code>mirage ecosystems</code>)</summary>
+
+| Ecosystem | HTTP clients / sources detected | Models / schemas parsed |
+| --- | --- | --- |
+| JavaScript / TypeScript | `fetch`, `axios`, `ky`, `ofetch`, `superagent`, `$.ajax`, Angular `HttpClient`, TanStack Query, RTK Query, SWR | TS interfaces and types, Zod |
+| React / Next.js | Same as JS/TS | Same as JS/TS |
+| Vue / Nuxt / Svelte / Astro | Same as JS/TS | Same as JS/TS |
+| HTMX / HTML forms | `.html`, `.blade.php`, `.jinja`, `.ejs`, `.hbs`, `.cshtml` | n/a |
+| Dart / Flutter | `dio`, `http` | Dart classes |
+| Swift | `Alamofire`, `URLSession` | `Codable` structs |
+| Kotlin / Java | `Retrofit`, `Ktor`, `OkHttp` | Kotlin data classes, Java records and POJOs |
+| C# | `HttpClient`, `Refit` | Classes, positional and brace records |
+| Python | `requests`, `httpx`, `aiohttp` | Pydantic, dataclasses, `TypedDict` |
+| Go | `net/http` | Structs (honors `json:"-"` and `omitempty`) |
+| Rust | `reqwest` | Structs (honors `serde(rename)`) |
+| GraphQL | `.graphql`, `.gql`, inline `gql` | Operations and selection sets |
+| OpenAPI / Swagger | JSON and YAML | Components (`allOf`, `oneOf`, 3.1 nullable type arrays) |
+
+</details>
+
+## CLI
+
+| Command | What it does |
+| --- | --- |
+| `mirage demo` | Runs a self-contained local demo (scan + live CRUD). |
+| `mirage scan <path>` | Lists every endpoint, model, and GraphQL operation detected. |
+| `mirage spin <path>` | Launches the stateful mock server. |
+| `mirage export <path>` | Exports an OpenAPI 3.1 spec, Markdown docs, or a seed snapshot. |
+| `mirage init <path>` | Creates an optional `mirage.json` for custom overrides. |
+| `mirage ecosystems` | Prints the supported clients and schema parsers. |
+
+You can also run it as `python -m mirage`.
+
+### Export
+
+```bash
+mirage export ./my-frontend-app --format openapi  --out openapi.json
+mirage export ./my-frontend-app --format markdown --out API.md
+mirage export ./my-frontend-app --format seed     --out seed.json
+```
+
+OpenAPI output includes nullable types, `requestBody`, route overrides, and GraphQL. Markdown docs cover endpoints, models, and GraphQL operations.
+
+## Server features
+
+**REST.** Full in-memory `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, and `DELETE` with JSON, form-urlencoded, and chunked bodies. Nested resources are scoped to their parent. CORS is automatic.
+
+**GraphQL.** `GET` and `POST` with nested selection sets and aliases.
+
+**Querying collections:**
+
+| Feature | Example |
+| --- | --- |
+| Filter (exact, multi-value) | `?status=paid&status=pending` |
+| Search (leaf values) | `?q=keyboard` |
+| Sort (type-aware, `null` last) | `?sort=-price` or `?sort=price&order=desc` |
+| Paginate | `?page=2&limit=10` or `?offset=10&limit=10` |
+
+Responses include an `X-Total-Count` header.
+
+**Testing helpers:**
+
+```bash
+mirage spin ./app --require-auth --auth-token my-secret   # simulated auth
+mirage spin ./app --delay 250 --error-rate 0.2            # latency and random failures
+mirage spin ./app --save-state state.json                 # save state on exit
+mirage spin ./app --state-file state.json                 # load state on start
+mirage spin ./app --seed 42 --count 3                     # deterministic data
+```
+
+**Admin endpoints** under `/__mirage/`: `/health`, `/routes`, `/state`, `/openapi.json`, and `POST /reset` to wipe state at runtime.
+
+## Python API
+
+Use it inside tests or scripts:
 
 ```python
 from mirage import create_server, scan
@@ -82,25 +146,41 @@ with create_server("./my-react-app", port=0, seed=42, quiet=True) as server:
     print("Mock API running at:", server.url)
 ```
 
-## Compatibility and advanced use
+## Configuration
 
-- **Supported ecosystems**: run `mirage ecosystems` to print the full matrix of supported HTTP clients and model/schema parsers across web, mobile, and backend languages.
-- **Query features**: collection `GET` endpoints support exact and multi-value field filters (`?status=paid&status=pending`), leaf-value full-text search (`?q=keyboard`), type-aware sorting (`?sort=-price` or `?sort=price&order=desc`, always placing `null` last), and pagination (`?page=2&limit=10` or `?offset=10&limit=10`) with an `X-Total-Count` response header.
-- **Auth & chaos testing**: test error states and login flows with `--require-auth`, `--auth-token my-secret`, `--delay 250`, and `--error-rate 0.2`.
-- **State snapshots**: persist and reload local server state across runs with `--save-state state.json` and `--state-file state.json`, or reset state at runtime via `POST /__mirage/reset`.
-- **Optional `mirage.json`**: run `mirage init` to configure default `host`, `port`, `seed`, `base_prefix`, auth rules, custom `seed_data`, and fixed route overrides (`routes`).
-- **Running tests**:
+Run `mirage init` to generate an optional `mirage.json`. It supports default `host`, `port`, `seed`, and `base_prefix`, auth rules, custom `seed_data`, and fixed route overrides under `routes`.
+
+## Limitations
+
+- **Scanning is static.** `mirage` reads your source, it doesn't run it, so URLs assembled entirely at runtime may not be discovered. Add those with route overrides in `mirage.json`.
+- **State is in-memory by default.** It resets when the server stops unless you use `--save-state` / `--state-file`.
+- **Data is synthesized.** It's shaped by your types and field names, not by your real business rules.
+- **Auth is simulated.** It's for exercising login and error flows, not for security testing.
+
+## When to use something else
+
+| If you... | Consider |
+| --- | --- |
+| Want to hand-write fixtures or a `db.json` | json-server |
+| Want to intercept requests inside the browser or in tests | MSW |
+| Prefer a GUI for designing mock APIs | Mockoon |
+| Already have a hand-maintained OpenAPI spec | Prism |
+
+`mirage` is for the case where you have a client and no spec, and don't want to write one just to get unblocked.
+
+## Development
 
 ```bash
+git clone https://github.com/HauLTCE/mirage.git
+cd mirage
+pip install -e .
 python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-## Keep the next update rolling
+## Support
 
-If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here:
-
-[https://paypal.me/HauLTCE](https://paypal.me/HauLTCE)
+If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here: <https://paypal.me/HauLTCE>
 
 ## License
 
-`mirage` is released under the [MIT License](LICENSE) — free to use, modify, and integrate in personal or commercial projects.
+Released under the [MIT License](LICENSE). Free to use, modify, and integrate in personal or commercial projects.
