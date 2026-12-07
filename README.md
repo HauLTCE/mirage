@@ -225,8 +225,10 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## Support
 
-If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here: [https://paypal.me/HauLTCE](https://www.google.com/search?q=https%3A%2F%2Fpaypal.me%2FHauLTCE)
+If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here:
+
+[https://paypal.me/HauLTCE](https://paypal.me/HauLTCE)
 
 ## License
 
-Released under the [MIT License](https://www.google.com/search?q=LICENSE). Free to use, modify, and integrate in personal or commercial projects.
+Released under the [MIT License](LICENSE). Free to use, modify, and integrate in personal or commercial projects.
