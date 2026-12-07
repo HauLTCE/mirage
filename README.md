@@ -40,7 +40,7 @@ Then point your app's base URL at `http://127.0.0.1:8080`.
 mirage spin ./my-react-app --port 8080 --seed 42 --count 3
 ```
 
-```
+```text
 mirage v1.0.0 listening on http://127.0.0.1:8080
   Scanned 14 files -> 5 REST endpoints, 2 models, 1 GraphQL ops
   Admin: http://127.0.0.1:8080/__mirage/routes | http://127.0.0.1:8080/__mirage/state | http://127.0.0.1:8080/__mirage/openapi.json
@@ -59,8 +59,8 @@ mirage v1.0.0 listening on http://127.0.0.1:8080
 
 ## Supported ecosystems
 
-<details>
-<summary>Show the full matrix (or run <code>mirage ecosystems</code>)</summary>
+&lt;details&gt;
+&lt;summary&gt;Show the full matrix (or run &lt;code&gt;mirage ecosystems&lt;/code&gt;)&lt;/summary&gt;
 
 | Ecosystem | HTTP clients / sources detected | Models / schemas parsed |
 | --- | --- | --- |
@@ -78,22 +78,58 @@ mirage v1.0.0 listening on http://127.0.0.1:8080
 | GraphQL | `.graphql`, `.gql`, inline `gql` | Operations and selection sets |
 | OpenAPI / Swagger | JSON and YAML | Components (`allOf`, `oneOf`, 3.1 nullable type arrays) |
 
-</details>
+&lt;/details&gt;
 
 ## CLI
+
+Every command that takes a `path` defaults to the current directory. `mirage --version` prints the version, and `python -m mirage` works as an alternative to `mirage`.
 
 | Command | What it does |
 | --- | --- |
 | `mirage demo` | Runs a self-contained local demo (scan + live CRUD). |
-| `mirage scan <path>` | Lists every endpoint, model, and GraphQL operation detected. |
-| `mirage spin <path>` | Launches the stateful mock server. |
-| `mirage export <path>` | Exports an OpenAPI 3.1 spec, Markdown docs, or a seed snapshot. |
-| `mirage init <path>` | Creates an optional `mirage.json` for custom overrides. |
+| `mirage scan [path]` | Lists every endpoint, model, and GraphQL operation detected. |
+| `mirage spin [path]` | Launches the stateful mock server. |
+| `mirage export [path]` | Exports an OpenAPI 3.1 spec, Markdown docs, or a seed snapshot. |
+| `mirage init [path]` | Creates a starter `mirage.json` for custom overrides. |
 | `mirage ecosystems` | Prints the supported clients and schema parsers. |
 
-You can also run it as `python -m mirage`.
+### `mirage scan`
 
-### Export
+| Flag | Description |
+| --- | --- |
+| `--json` | Output scan results as JSON. |
+| `--prefix PREFIX` | Prepend a path prefix to every discovered route. |
+| `--config CONFIG` | Path to a `mirage.json` config file. |
+
+### `mirage spin`
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--host HOST` | `127.0.0.1` | Host to bind. |
+| `--port PORT` | `8080` | Port to bind. |
+| `--seed SEED` | `42` | Deterministic RNG seed, so you get the same data every run. |
+| `--count COUNT` | `5` | Initial seeded records per collection. |
+| `--delay DELAY` | off | Simulated response latency in milliseconds. |
+| `--error-rate RATE` | off | Simulated transient `503` error rate, from `0.0` to `1.0`. |
+| `--no-cors` | CORS on | Disable the automatic CORS headers. |
+| `--require-auth` | off | Require an `Authorization` or `X-API-Key` header. |
+| `--auth-token TOKEN` | any | Specific Bearer token or API key to accept (implies `--require-auth`). |
+| `--prefix PREFIX` | none | Prepend a path prefix to every discovered route. |
+| `--config CONFIG` | none | Path to a `mirage.json` config file. |
+| `--state-file FILE` | none | Load initial state from a JSON snapshot. |
+| `--save-state FILE` | none | Save the final state to a JSON snapshot on shutdown. |
+| `--quiet` | off | Suppress request and startup logs. |
+
+### `mirage export`
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--format {openapi,seed,markdown}` | `openapi` | Output format. |
+| `--out FILE` | stdout | Write to a file instead of stdout. |
+| `--seed SEED` | config / `42` | Seed for the `seed` format. |
+| `--count COUNT` | config / `5` | Records per collection for the `seed` format. |
+| `--prefix PREFIX` | none | Prepend a path prefix to every route. |
+| `--config CONFIG` | none | Path to a `mirage.json` config file. |
 
 ```bash
 mirage export ./my-frontend-app --format openapi  --out openapi.json
@@ -102,6 +138,16 @@ mirage export ./my-frontend-app --format seed     --out seed.json
 ```
 
 OpenAPI output includes nullable types, `requestBody`, route overrides, and GraphQL. Markdown docs cover endpoints, models, and GraphQL operations.
+
+### `mirage init`
+
+| Flag | Description |
+| --- | --- |
+| `--force` | Overwrite an existing `mirage.json`. |
+
+### `mirage demo` and `mirage ecosystems`
+
+Both accept `--json` to print machine-readable output.
 
 ## Server features
 
@@ -123,14 +169,14 @@ Responses include an `X-Total-Count` header.
 **Testing helpers:**
 
 ```bash
-mirage spin ./app --require-auth --auth-token my-secret   # simulated auth
-mirage spin ./app --delay 250 --error-rate 0.2            # latency and random failures
-mirage spin ./app --save-state state.json                 # save state on exit
-mirage spin ./app --state-file state.json                 # load state on start
-mirage spin ./app --seed 42 --count 3                     # deterministic data
+mirage spin ./app --auth-token my-secret                # simulated auth (implies --require-auth)
+mirage spin ./app --delay 250 --error-rate 0.2          # latency and random 503s
+mirage spin ./app --save-state state.json               # save state on exit
+mirage spin ./app --state-file state.json               # load state on start
+mirage spin ./app --seed 42 --count 3                   # deterministic data
 ```
 
-**Admin endpoints** under `/__mirage/`: `/health`, `/routes`, `/state`, `/openapi.json`, and `POST /reset` to wipe state at runtime.
+**Admin endpoints** under `/__mirage/`: `/__mirage/health`, `/__mirage/routes`, `/__mirage/state`, `/__mirage/openapi.json`, and `POST /__mirage/reset` to wipe state at runtime.
 
 ## Python API
 
@@ -148,7 +194,7 @@ with create_server("./my-react-app", port=0, seed=42, quiet=True) as server:
 
 ## Configuration
 
-Run `mirage init` to generate an optional `mirage.json`. It supports default `host`, `port`, `seed`, and `base_prefix`, auth rules, custom `seed_data`, and fixed route overrides under `routes`.
+Run `mirage init` to generate an optional `mirage.json`. It supports `host`, `port`, `seed`, `initial_count`, `delay_ms`, `error_rate`, `cors`, `cors_origin`, `require_auth`, `auth_token`, `base_prefix`, `graphql_endpoint`, `ignore_dirs`, custom `seed_data`, and fixed route overrides under `routes`.
 
 ## Limitations
 
@@ -179,8 +225,8 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## Support
 
-If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here: <https://paypal.me/HauLTCE>
+If `mirage` saved you from waiting on unfinished endpoints and you want to help keep the next update rolling, you can support the project here: [https://paypal.me/HauLTCE](https://www.google.com/search?q=https%3A%2F%2Fpaypal.me%2FHauLTCE)
 
 ## License
 
-Released under the [MIT License](LICENSE). Free to use, modify, and integrate in personal or commercial projects.
+Released under the [MIT License](https://www.google.com/search?q=LICENSE). Free to use, modify, and integrate in personal or commercial projects.
