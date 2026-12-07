@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mirage-server"
+name = "mirage-dev"
 version = "1.0.0"
 description = "Instant stateful local backend simulator inferred directly from your frontend, mobile, or client codebase."
 readme = "README.md"
