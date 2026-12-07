@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mirage-api"
+version = "1.0.0"
+description = "Instant stateful local backend simulator inferred directly from your frontend, mobile, or client codebase."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "HauLTCE" }
+]
+keywords = [
+    "mock-server",
+    "api",
+    "frontend",
+    "backend",
+    "simulator",
+    "openapi",
+    "graphql",
+    "cli",
+    "testing",
+    "zero-dependency",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Software Development :: Testing :: Mocking",
+]
+dependencies = []
+
+[project.scripts]
+mirage = "mirage.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/HauLTCE/mirage"
+Repository = "https://github.com/HauLTCE/mirage"
+Issues = "https://github.com/HauLTCE/mirage/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mirage*"]
