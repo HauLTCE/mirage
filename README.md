@@ -2,43 +2,42 @@
 
 **Point it at your frontend or mobile code. Get a working, stateful mock backend on localhost.**
 
+[![PyPI](https://img.shields.io/pypi/v/mirage-dev)](https://pypi.org/project/mirage-dev/)
+[![Python](https://img.shields.io/pypi/pyversions/mirage-dev)](https://pypi.org/project/mirage-dev/)
+[![License: MIT](https://img.shields.io/github/license/HauLTCE/mirage)](LICENSE)
+
 Building a client while the backend is still in progress usually means waiting on unfinished endpoints, or littering your codebase with hardcoded fake JSON you have to rip out later.
 
 `mirage` scans the client code you already wrote, finds every HTTP call, GraphQL operation, and data model your app expects, and spins up a local server that behaves like the real thing. `POST` an item and the next `GET` returns it. CORS, pagination, filtering, and sorting work out of the box, and the data matches your field names and types.
 
-* **No mock definitions to write.** Endpoints and models come from your code.
-
-* **Zero runtime dependencies.** Pure Python 3.11+ standard library.
-
-* **13 ecosystems.** JS/TS, Flutter, Swift, Kotlin/Java, C#, Python, Go, Rust, GraphQL, OpenAPI, and more.
+- **No mock definitions to write.** Endpoints and models come from your code.
+- **Zero runtime dependencies.** Pure Python 3.11+ standard library.
+- **13 ecosystems.** JS/TS, Flutter, Swift, Kotlin/Java, C#, Python, Go, Rust, GraphQL, OpenAPI, and more.
 
 ## Quick start
 
 Requires Python 3.11 or newer.
 
-```
+```bash
 pipx install mirage-dev
 # or
 pip install mirage-dev
-
 ```
 
-```
+```bash
 # Try it with a built-in demo (scan + live CRUD)
 mirage demo
 
 # Mock the backend for your own app
 mirage spin ./my-frontend-app --port 8080
-
 ```
 
 Then point your app's base URL at `http://127.0.0.1:8080`.
 
 ## Example
 
-```
+```bash
 mirage spin ./my-react-app --port 8080 --seed 42 --count 3
-
 ```
 
 ```
@@ -50,15 +49,12 @@ mirage v1.0.0 listening on http://127.0.0.1:8080
   GET     /api/products                              -> 200 (0.8ms)
   POST    /api/products                              -> 201 (0.5ms)
   GET     /api/products/4                            -> 200 (0.4ms)
-
 ```
 
 ## How it works
 
 1. **Scan.** `mirage` walks your project and finds HTTP calls (`fetch`, `axios`, `Retrofit`, `Alamofire`, `dio`, ...), GraphQL operations, and OpenAPI specs.
-
 2. **Infer.** It reads your types (TypeScript interfaces, Zod, Dart classes, Swift `Codable`, Kotlin data classes, Pydantic, Go and Rust structs, ...) to work out what each response should look like.
-
 3. **Serve.** It starts an in-memory server with realistic, field-aware data. Writes persist for the life of the process, so your app can create, edit, and delete things like it would against a real API.
 
 ## Supported ecosystems
@@ -66,44 +62,43 @@ mirage v1.0.0 listening on http://127.0.0.1:8080
 <details>
 <summary>Show the full matrix (or run <code>mirage ecosystems</code>)</summary>
 
-| Ecosystem | HTTP clients / sources detected | Models / schemas parsed | 
-| ----- | ----- | ----- | 
-| JavaScript / TypeScript | `fetch`, `axios`, `ky`, `ofetch`, `superagent`, `$.ajax`, Angular `HttpClient`, TanStack Query, RTK Query, SWR | TS interfaces and types, Zod | 
-| React / Next.js | Same as JS/TS | Same as JS/TS | 
-| Vue / Nuxt / Svelte / Astro | Same as JS/TS | Same as JS/TS | 
-| HTMX / HTML forms | `.html`, `.blade.php`, `.jinja`, `.ejs`, `.hbs`, `.cshtml` | n/a | 
-| Dart / Flutter | `dio`, `http` | Dart classes | 
-| Swift | `Alamofire`, `URLSession` | `Codable` structs | 
-| Kotlin / Java | `Retrofit`, `Ktor`, `OkHttp` | Kotlin data classes, Java records and POJOs | 
-| C# | `HttpClient`, `Refit` | Classes, positional and brace records | 
-| Python | `requests`, `httpx`, `aiohttp` | Pydantic, dataclasses, `TypedDict` | 
-| Go | `net/http` | Structs (honors `json:"-"` and `omitempty`) | 
-| Rust | `reqwest` | Structs (honors `serde(rename)`) | 
-| GraphQL | `.graphql`, `.gql`, inline `gql` | Operations and selection sets | 
-| OpenAPI / Swagger | JSON and YAML | Components (`allOf`, `oneOf`, 3.1 nullable type arrays) | 
+| Ecosystem | HTTP clients / sources detected | Models / schemas parsed |
+| --- | --- | --- |
+| JavaScript / TypeScript | `fetch`, `axios`, `ky`, `ofetch`, `superagent`, `$.ajax`, Angular `HttpClient`, TanStack Query, RTK Query, SWR | TS interfaces and types, Zod |
+| React / Next.js | Same as JS/TS | Same as JS/TS |
+| Vue / Nuxt / Svelte / Astro | Same as JS/TS | Same as JS/TS |
+| HTMX / HTML forms | `.html`, `.blade.php`, `.jinja`, `.ejs`, `.hbs`, `.cshtml` | n/a |
+| Dart / Flutter | `dio`, `http` | Dart classes |
+| Swift | `Alamofire`, `URLSession` | `Codable` structs |
+| Kotlin / Java | `Retrofit`, `Ktor`, `OkHttp` | Kotlin data classes, Java records and POJOs |
+| C# | `HttpClient`, `Refit` | Classes, positional and brace records |
+| Python | `requests`, `httpx`, `aiohttp` | Pydantic, dataclasses, `TypedDict` |
+| Go | `net/http` | Structs (honors `json:"-"` and `omitempty`) |
+| Rust | `reqwest` | Structs (honors `serde(rename)`) |
+| GraphQL | `.graphql`, `.gql`, inline `gql` | Operations and selection sets |
+| OpenAPI / Swagger | JSON and YAML | Components (`allOf`, `oneOf`, 3.1 nullable type arrays) |
 
 </details>
 
 ## CLI
 
-| Command | What it does | 
-| ----- | ----- | 
-| `mirage demo` | Runs a self-contained local demo (scan + live CRUD). | 
-| `mirage scan <path>` | Lists every endpoint, model, and GraphQL operation detected. | 
-| `mirage spin <path>` | Launches the stateful mock server. | 
-| `mirage export <path>` | Exports an OpenAPI 3.1 spec, Markdown docs, or a seed snapshot. | 
-| `mirage init <path>` | Creates an optional `mirage.json` for custom overrides. | 
-| `mirage ecosystems` | Prints the supported clients and schema parsers. | 
+| Command | What it does |
+| --- | --- |
+| `mirage demo` | Runs a self-contained local demo (scan + live CRUD). |
+| `mirage scan <path>` | Lists every endpoint, model, and GraphQL operation detected. |
+| `mirage spin <path>` | Launches the stateful mock server. |
+| `mirage export <path>` | Exports an OpenAPI 3.1 spec, Markdown docs, or a seed snapshot. |
+| `mirage init <path>` | Creates an optional `mirage.json` for custom overrides. |
+| `mirage ecosystems` | Prints the supported clients and schema parsers. |
 
 You can also run it as `python -m mirage`.
 
 ### Export
 
-```
+```bash
 mirage export ./my-frontend-app --format openapi  --out openapi.json
 mirage export ./my-frontend-app --format markdown --out API.md
 mirage export ./my-frontend-app --format seed     --out seed.json
-
 ```
 
 OpenAPI output includes nullable types, `requestBody`, route overrides, and GraphQL. Markdown docs cover endpoints, models, and GraphQL operations.
@@ -116,24 +111,23 @@ OpenAPI output includes nullable types, `requestBody`, route overrides, and Grap
 
 **Querying collections:**
 
-| Feature | Example | 
-| ----- | ----- | 
-| Filter (exact, multi-value) | `?status=paid&status=pending` | 
-| Search (leaf values) | `?q=keyboard` | 
-| Sort (type-aware, `null` last) | `?sort=-price` or `?sort=price&order=desc` | 
-| Paginate | `?page=2&limit=10` or `?offset=10&limit=10` | 
+| Feature | Example |
+| --- | --- |
+| Filter (exact, multi-value) | `?status=paid&status=pending` |
+| Search (leaf values) | `?q=keyboard` |
+| Sort (type-aware, `null` last) | `?sort=-price` or `?sort=price&order=desc` |
+| Paginate | `?page=2&limit=10` or `?offset=10&limit=10` |
 
 Responses include an `X-Total-Count` header.
 
 **Testing helpers:**
 
-```
+```bash
 mirage spin ./app --require-auth --auth-token my-secret   # simulated auth
 mirage spin ./app --delay 250 --error-rate 0.2            # latency and random failures
 mirage spin ./app --save-state state.json                 # save state on exit
 mirage spin ./app --state-file state.json                 # load state on start
 mirage spin ./app --seed 42 --count 3                     # deterministic data
-
 ```
 
 **Admin endpoints** under `/__mirage/`: `/health`, `/routes`, `/state`, `/openapi.json`, and `POST /reset` to wipe state at runtime.
@@ -142,7 +136,7 @@ mirage spin ./app --seed 42 --count 3                     # deterministic data
 
 Use it inside tests or scripts:
 
-```
+```python
 from mirage import create_server, scan
 
 result = scan("./my-react-app")
@@ -150,7 +144,6 @@ print(len(result.endpoints), list(result.models.keys()))
 
 with create_server("./my-react-app", port=0, seed=42, quiet=True) as server:
     print("Mock API running at:", server.url)
-
 ```
 
 ## Configuration
@@ -159,33 +152,29 @@ Run `mirage init` to generate an optional `mirage.json`. It supports default `ho
 
 ## Limitations
 
-* **Scanning is static.** `mirage` reads your source, it doesn't run it, so URLs assembled entirely at runtime may not be discovered. Add those with route overrides in `mirage.json`.
-
-* **State is in-memory by default.** It resets when the server stops unless you use `--save-state` / `--state-file`.
-
-* **Data is synthesized.** It's shaped by your types and field names, not by your real business rules.
-
-* **Auth is simulated.** It's for exercising login and error flows, not for security testing.
+- **Scanning is static.** `mirage` reads your source, it doesn't run it, so URLs assembled entirely at runtime may not be discovered. Add those with route overrides in `mirage.json`.
+- **State is in-memory by default.** It resets when the server stops unless you use `--save-state` / `--state-file`.
+- **Data is synthesized.** It's shaped by your types and field names, not by your real business rules.
+- **Auth is simulated.** It's for exercising login and error flows, not for security testing.
 
 ## When to use something else
 
-| If you... | Consider | 
-| ----- | ----- | 
-| Want to hand-write fixtures or a `db.json` | json-server | 
-| Want to intercept requests inside the browser or in tests | MSW | 
-| Prefer a GUI for designing mock APIs | Mockoon | 
-| Already have a hand-maintained OpenAPI spec | Prism | 
+| If you... | Consider |
+| --- | --- |
+| Want to hand-write fixtures or a `db.json` | json-server |
+| Want to intercept requests inside the browser or in tests | MSW |
+| Prefer a GUI for designing mock APIs | Mockoon |
+| Already have a hand-maintained OpenAPI spec | Prism |
 
 `mirage` is for the case where you have a client and no spec, and don't want to write one just to get unblocked.
 
 ## Development
 
-```
+```bash
 git clone https://github.com/HauLTCE/mirage.git
 cd mirage
 pip install -e .
 python3 -m unittest discover -s tests -p "test_*.py" -v
-
 ```
 
 ## Support
