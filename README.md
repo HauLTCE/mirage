@@ -2,10 +2,6 @@
 
 **Point it at your frontend or mobile code. Get a working, stateful mock backend on localhost.**
 
-[![PyPI](https://img.shields.io/pypi/v/mirage-api)](https://pypi.org/project/mirage-api/)
-[![Python](https://img.shields.io/pypi/pyversions/mirage-api)](https://pypi.org/project/mirage-api/)
-[![License: MIT](https://img.shields.io/github/license/HauLTCE/mirage)](LICENSE)
-
 Building a client while the backend is still in progress usually means waiting on unfinished endpoints, or littering your codebase with hardcoded fake JSON you have to rip out later.
 
 `mirage` scans the client code you already wrote, finds every HTTP call, GraphQL operation, and data model your app expects, and spins up a local server that behaves like the real thing. `POST` an item and the next `GET` returns it. CORS, pagination, filtering, and sorting work out of the box, and the data matches your field names and types.
