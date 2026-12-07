@@ -179,4 +179,4 @@ If `mirage` saved you from waiting on unfinished endpoints and you want to help 
 
 ## License
 
-Released under the [MIT License](LICENSE). Free to use, modify, and integrate in personal or commercial projects.
+`mirage` is released under the [MIT License](LICENSE) — free to use, modify, and integrate in personal or commercial projects.
