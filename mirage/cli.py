@@ -194,8 +194,9 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         )
         result = scan_project(root)
         cfg = MirageConfig(host="127.0.0.1", port=0, seed=42, initial_count=3)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with MirageServer(result, config=cfg, quiet=True) as srv:
-            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:  # noqa: S310 - localhost demo
+            with opener.open(f"{srv.url}/api/products", timeout=10) as resp:
                 initial = json.loads(resp.read().decode("utf-8"))
             req = urllib.request.Request(  # noqa: S310 - localhost demo
                 f"{srv.url}/api/products",
@@ -203,9 +204,9 @@ def _cmd_demo(args: argparse.Namespace) -> int:
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req) as resp:  # noqa: S310 - localhost demo
+            with opener.open(req, timeout=10) as resp:
                 created = json.loads(resp.read().decode("utf-8"))
-            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:  # noqa: S310 - localhost demo
+            with opener.open(f"{srv.url}/api/products", timeout=10) as resp:
                 after_post = json.loads(resp.read().decode("utf-8"))
 
         summary = {
