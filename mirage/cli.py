@@ -99,7 +99,7 @@ def _cmd_spin(args: argparse.Namespace) -> int:
         server.store.load_snapshot(args.state_file)
 
     if not args.quiet:
-        display_url = f"http://127.0.0.1:{server.port}" if server.host == "0.0.0.0" else server.url
+        display_url = f"http://127.0.0.1:{server.port}" if server.host == "0.0.0.0" else server.url  # noqa: S104
         print(f"mirage v{VERSION} listening on {server.url}")
         if display_url != server.url:
             print(f"  Local URL: {display_url}")
@@ -195,17 +195,17 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         result = scan_project(root)
         cfg = MirageConfig(host="127.0.0.1", port=0, seed=42, initial_count=3)
         with MirageServer(result, config=cfg, quiet=True) as srv:
-            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:
+            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:  # noqa: S310 - localhost demo
                 initial = json.loads(resp.read().decode("utf-8"))
-            req = urllib.request.Request(
+            req = urllib.request.Request(  # noqa: S310 - localhost demo
                 f"{srv.url}/api/products",
                 data=json.dumps({"title": "Mechanical Keyboard", "price": 129.0, "inStock": True}).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req) as resp:  # noqa: S310 - localhost demo
                 created = json.loads(resp.read().decode("utf-8"))
-            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:
+            with urllib.request.urlopen(f"{srv.url}/api/products") as resp:  # noqa: S310 - localhost demo
                 after_post = json.loads(resp.read().decode("utf-8"))
 
         summary = {

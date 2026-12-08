@@ -100,7 +100,7 @@ class _MirageRuntime:
         self.store = store
         self.quiet = quiet
         self.log_fn = log_fn or (lambda msg: print(msg, file=sys.stdout, flush=True))
-        self._chaos_rng = random.Random(config.seed + 999)
+        self._chaos_rng = random.Random(config.seed + 999)  # noqa: S311 - deterministic chaos simulation
         self._chaos_lock = threading.Lock()
         self._gql_synth = DataSynthesizer(seed=config.seed + 1337)
         self._gql_synth_lock = threading.Lock()

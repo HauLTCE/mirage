@@ -60,10 +60,10 @@ class DataSynthesizer:
 
     def __init__(self, seed: int = 42) -> None:
         self.seed = seed
-        self._rng = random.Random(seed)
+        self._rng = random.Random(seed)  # noqa: S311 - deterministic mock data
 
     def reset(self) -> None:
-        self._rng = random.Random(self.seed)
+        self._rng = random.Random(self.seed)  # noqa: S311 - deterministic mock data
 
     def generate_uuid(self) -> str:
         bits = self._rng.getrandbits(128)
