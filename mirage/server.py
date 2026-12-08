@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import socketserver
 from typing import Any, Callable
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -766,6 +767,16 @@ def _make_handler(runtime: _MirageRuntime) -> type[BaseHTTPRequestHandler]:
     return MirageRequestHandler
 
 
+class _FastThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer that skips slow reverse-DNS socket.getfqdn() on bind."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = int(port)
+
+
 class MirageServer:
     """Lifecycle wrapper around ThreadingHTTPServer for both CLI and Python API usage."""
 
@@ -793,7 +804,7 @@ class MirageServer:
             log_fn=log_fn,
         )
         handler_cls = _make_handler(self.runtime)
-        self._httpd = ThreadingHTTPServer((self.config.host, self.config.port), handler_cls)
+        self._httpd = _FastThreadingHTTPServer((self.config.host, self.config.port), handler_cls)
         self._httpd.daemon_threads = True
         self._thread: threading.Thread | None = None
         self._serving = False
